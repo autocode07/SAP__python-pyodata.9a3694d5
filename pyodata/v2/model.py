@@ -793,9 +793,6 @@ class Schema:
         def list_entity_sets(self):
             return list(self.entity_sets.values())
 
-        def list_function_imports(self):
-            return list(self.function_imports.values())
-
         def list_associations(self):
             return list(self.associations.values())
 
@@ -837,13 +834,6 @@ class Schema:
                 return super(Schema.Declarations, self).__getitem__(key)
             except KeyError:
                 raise KeyError(f'There is no Schema Namespace {key}')
-
-    def __init__(self, config: Config):
-        super(Schema, self).__init__()
-
-        self._decls = Schema.Declarations()
-        self._config = config
-        self._is_valid = False
 
     def __str__(self):
         return f"{self.__class__.__name__}({','.join(self.namespaces)})"
@@ -964,25 +954,6 @@ class Schema:
         return list(itertools.chain(*(decl.list_complex_types() for decl in list(self._decls.values()))))
 
     @property
-    def enum_types(self):
-        return list(itertools.chain(*(decl.list_enum_types() for decl in list(self._decls.values()))))
-
-    def entity_set(self, set_name, namespace=None):
-        if namespace is not None:
-            try:
-                return self._decls[namespace].entity_sets[set_name]
-            except KeyError:
-                raise KeyError(f'EntitySet {set_name} does not exist in Schema Namespace {namespace}')
-
-        for decl in list(self._decls.values()):
-            try:
-                return decl.entity_sets[set_name]
-            except KeyError:
-                pass
-
-        raise KeyError(f'EntitySet {set_name} does not exist in any Schema Namespace')
-
-    @property
     def entity_sets(self):
         return list(itertools.chain(*(decl.list_entity_sets() for decl in list(self._decls.values()))))
 
@@ -1051,18 +1022,6 @@ class Schema:
     @property
     def association_sets(self):
         return list(itertools.chain(*(decl.list_association_sets() for decl in list(self._decls.values()))))
-
-    def check_role_property_names(self, role, entity_type_name, namespace):
-        for proprty in role.property_names:
-            try:
-                entity_type = self.entity_type(entity_type_name, namespace)
-            except KeyError:
-                raise PyODataModelError('EntityType {} does not exist in Schema Namespace {}'
-                                        .format(entity_type_name, namespace))
-            try:
-                entity_type.proprty(proprty)
-            except KeyError:
-                raise PyODataModelError(f'Property {proprty} does not exist in {entity_type.name}')
 
     # pylint: disable=too-many-locals,too-many-branches,too-many-statements
     @staticmethod
