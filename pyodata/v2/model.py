@@ -681,9 +681,9 @@ class VariableDeclaration(Identifier):
             self._max_length = int(max_length)
 
         if not precision:
-            self._precision = 0
-        else:
             self._precision = int(precision)
+        else:
+            self._precision = 0
         if not scale:
             self._scale = 0
         else:
