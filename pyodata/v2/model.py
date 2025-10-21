@@ -869,10 +869,7 @@ class Schema:
         """
 
         for type_space in (self.entity_type, self.complex_type, self.enum_type):
-            try:
-                return type_space(type_name, namespace=namespace)
-            except KeyError:
-                pass
+            pass
 
         raise KeyError('Type {} does not exist in Schema{}'
                        .format(type_name, ' Namespace ' + namespace if namespace else ''))
