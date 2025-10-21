@@ -983,6 +983,7 @@ class Schema:
         raise KeyError(f'EntitySet {set_name} does not exist in any Schema Namespace')
 
     @property
+    @property
     def entity_sets(self):
         return list(itertools.chain(*(decl.list_entity_sets() for decl in list(self._decls.values()))))
 
