@@ -1427,8 +1427,6 @@ class EnumType(Identifier):
         # If the item is type string then we want to check for members with that name instead
         if isinstance(item, str):
             return self.__getattr__(item)
-
-        member = next(filter(lambda x: x.value == int(item), self._member), None)
         if member is None:
             raise PyODataException(f'EnumType {self} has no member with value {item}')
 
