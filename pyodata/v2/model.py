@@ -2220,23 +2220,8 @@ class ValueHelper(Annotation):
         return self._proprty
 
     @proprty.setter
-    def proprty(self, value):
-        if self._proprty is not None:
-            raise RuntimeError(f'Cannot replace {self._proprty} of {self} with {value}')
-
-        if value.struct_type.name != self.proprty_entity_type_name or value.name != self.proprty_name:
-            raise RuntimeError(f'{self} cannot be an annotation of {value}')
-
-        self._proprty = value
-
-        for param in self._parameters:
-            if param.local_property_name:
-                etype = self._proprty.struct_type
-                try:
-                    param.local_property = etype.proprty(param.local_property_name)
-                except KeyError:
-                    raise RuntimeError('{0} of {1} points to an non existing LocalDataProperty {2} of {3}'.format(
-                        param, self, param.local_property_name, etype))
+    def proprty(self, property_name):
+        return self._properties[property_name]
 
     @property
     def collection_path(self):
