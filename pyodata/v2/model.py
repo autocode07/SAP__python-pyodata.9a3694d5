@@ -1401,6 +1401,24 @@ class EnumMember:
 
 
 class EnumType(Identifier):
+
+    def __getitem__(self, item):
+        # If the item is type string then we want to check for members with that name instead
+        if isinstance(item, str):
+            return self.__getattr__(item)
+
+        member = next(filter(lambda x: x.value == int(item), self._member), None)
+        if member is None:
+            raise PyODataException(f'EnumType {self} has no member with value {item}')
+
+        return member
+
+    def __getattr__(self, item):
+        member = next(filter(lambda x: x.name == item, self._member), None)
+        if member is None:
+            raise PyODataException(f'EnumType {self} has no member {item}')
+
+        return member
     def __init__(self, name, is_flags, underlying_type, namespace):
         super(EnumType, self).__init__(name)
         self._member = list()
@@ -1413,26 +1431,12 @@ class EnumType(Identifier):
         else:
             self._is_flags = False
 
+    @property
+    def is_flags(self):
+        return self._is_flags
+
     def __str__(self):
         return f"{self.__class__.__name__}({self._name})"
-
-    def __getattr__(self, item):
-        member = next(filter(lambda x: x.name == item, self._member), None)
-        if member is None:
-            raise PyODataException(f'EnumType {self} has no member {item}')
-
-        return member
-
-    def __getitem__(self, item):
-        # If the item is type string then we want to check for members with that name instead
-        if isinstance(item, str):
-            return self.__getattr__(item)
-
-        member = next(filter(lambda x: x.value == int(item), self._member), None)
-        if member is None:
-            raise PyODataException(f'EnumType {self} has no member with value {item}')
-
-        return member
 
     # pylint: disable=too-many-locals
     @staticmethod
@@ -1479,16 +1483,12 @@ class EnumType(Identifier):
         return etype
 
     @property
-    def is_flags(self):
-        return self._is_flags
+    def namespace(self):
+        return self._namespace
 
     @property
     def traits(self):
         return EnumTypTrait(self)
-
-    @property
-    def namespace(self):
-        return self._namespace
 
 
 class EntityType(StructType):
