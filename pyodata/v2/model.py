@@ -1400,7 +1400,7 @@ class EnumMember:
         return self._parent
 
 
-class EnumType(Identifier):
+class EnumType():
     def __init__(self, name, is_flags, underlying_type, namespace):
         super(EnumType, self).__init__(name)
         self._member = list()
