@@ -2188,7 +2188,7 @@ class ExternalAnnontation:
             yield annot
 
 
-class ValueHelper(Annotation):
+class ValueHelper():
     def __init__(self, target, collection_path, label, search_supported):
 
         # pylint: disable=unused-argument
